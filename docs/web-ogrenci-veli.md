@@ -20,9 +20,10 @@ scripts/build-web.sh http://127.0.0.1:8000/api   # yerel backend
 **içinde doğru API adresinin geçtiğini doğruluyor**; yanlış adresle çıkmak
 sessiz bir arıza olurdu (sayfa açılır, giriş çalışmaz).
 
-⚠️ **Dal kontrolü.** Uygulamalar Yunus'un repo'larında ve `ogrenci-tamamlama` /
-`veli-app` dallarında duruyor; `main`'den derlersen bu iş için yazılan
-ekranların hiçbiri gelmez. Betik hangi dalda olduğunu ekrana yazıyor, oku.
+⚠️ **Dal kontrolü.** Uygulamalar Yunus'un repo'larında; `ogrenci-tamamlama` ve
+`veli-app` dalları 4 Ekim 2026'da **`main`'e birleştirildi**, artık `main`'den
+derlenir (dallar hâlâ duruyor ama geride kaldı). Betik hangi dalda olduğunu
+ekrana yazıyor, oku — eski bir dalda kalmışsan derleme sessizce geri gider.
 
 ## Barındırma — tek alan adı, iki yol
 
