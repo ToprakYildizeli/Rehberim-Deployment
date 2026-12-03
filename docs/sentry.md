@@ -4,7 +4,13 @@ Bir şey patladığında haberdar olmanın tek yolu. `SENTRY_DSN` tanımlanmazsa
 **hiç devreye girmez** — yani kurmadan da uygulama çalışır, sadece kör kalırsın.
 
 **Durum: kuruldu (6 Eylül 2026).** `SENTRY_DSN` üretimde tanımlı, proje
-`rehberim-backend` (AB bölgesi). Performans izleme kapalı.
+**`python-django`** (AB bölgesi). Performans izleme kapalı.
+
+⚠️ **Projenin adı `rehberim-backend` DEĞİL** — burada uzun süre öyle yazıyordu.
+Sentry kurulumda platform adını varsayılan proje adı yapıyor ve o gün
+değiştirilmemiş. Panelde `rehberim-backend` arayıp bulamazsan sebebi bu
+(3 Aralık 2026'da panelden doğrulandı). LGS'ninki `rehberim-lgs-backend`;
+LGS kapatılırken o proje arşivlenecek.
 
 ## Kurulum
 
@@ -97,7 +103,10 @@ sunucu arızasını gürültüde boğuyor.
 ## Kurulum
 
 1. Sentry → **Create Project** → Platform **React** → ad `rehberim-web`.
-   ⚠️ Backend AB bölgesinde; aynı bölgeyi seç.
+   ⚠️ Backend AB bölgesinde; aynı bölgeyi seç. ⚠️ Sentry varsayılan adı
+   platformdan üretiyor (`javascript-react` gibi); YKS backend'inde bu
+   gözden kaçtı ve proje hâlâ `python-django` adıyla duruyor — adı kurulum
+   ekranında elle `rehberim-web` yap.
 2. Kurulum ekranındaki DSN'i `src/config/observability.js` içindeki
    `SENTRY_DSN` sabitine yaz, commit'le, push et. Vercel kendiliğinden
    dağıtıyor.
