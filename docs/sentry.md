@@ -89,9 +89,18 @@ gözünle doğrula.** Koruma testli ama canlıda bir kez bakmaya değer.
 
 # Tarayıcı tarafı — rehber web (3 Aralık 2026)
 
-**Durum: kod hazır, DSN bekleniyor.** `Rehberim-Frontend-Web`'de
-`src/config/observability.js` kurulu ve `ErrorBoundary` yakaladığı hatayı
-bildiriyor; DSN boş olduğu sürece **hiçbir şey gönderilmiyor.**
+**Durum: kuruldu (3 Aralık 2026).** Proje `rehberim-web`, AB bölgesi
+(`ingest.de`), yalnız **Error monitoring** ürünü seçili.
+`Rehberim-Frontend-Web/src/config/observability.js` içinde DSN tanımlı ve
+`ErrorBoundary` yakaladığı hatayı bildiriyor.
+
+⚠️ **Panel ile kod aynı şeyi söylemeli.** Session replay ve Tracing hem
+panelde hem kodda kapalı. Biri panelden açılıp öteki unutulursa öğrenci
+ekranları kaydedilmeye başlar — ürün seçimi değiştirilecekse
+`observability.js`'teki oranlar da değişmeli.
+
+⚠️ Olaylar ancak **dağıtımdan sonra** düşmeye başlar; localhost'ta izleme
+bilerek kapalı.
 
 ## Neden ayrı bir proje
 
