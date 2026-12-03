@@ -78,3 +78,70 @@ girilmemiştir.
 
 Sonra gerçek bir hata denemesi yap ve **olayın içinde şifre ya da JWT olmadığını
 gözünle doğrula.** Koruma testli ama canlıda bir kez bakmaya değer.
+
+---
+
+# Tarayıcı tarafı — rehber web (3 Aralık 2026)
+
+**Durum: kod hazır, DSN bekleniyor.** `Rehberim-Frontend-Web`'de
+`src/config/observability.js` kurulu ve `ErrorBoundary` yakaladığı hatayı
+bildiriyor; DSN boş olduğu sürece **hiçbir şey gönderilmiyor.**
+
+## Neden ayrı bir proje
+
+Backend'in `rehberim-backend` projesi **ayrı kalmalı**. İki tarafın olayları
+tek projeye düşerse uyarı eşikleri anlamsızlaşıyor: tarayıcı hataları
+(eklenti çakışmaları, ağ kopmaları) sayıca çok daha fazla ve gerçek bir
+sunucu arızasını gürültüde boğuyor.
+
+## Kurulum
+
+1. Sentry → **Create Project** → Platform **React** → ad `rehberim-web`.
+   ⚠️ Backend AB bölgesinde; aynı bölgeyi seç.
+2. Kurulum ekranındaki DSN'i `src/config/observability.js` içindeki
+   `SENTRY_DSN` sabitine yaz, commit'le, push et. Vercel kendiliğinden
+   dağıtıyor.
+
+⚠️ **DSN neden ortam değişkeni değil.** Vercel repo'daki `.env*` dosyalarını
+derlemeye dahil etmiyor ve panelinde `VITE_` önekli değişkeni kaydettirmiyor —
+API adresi de aynı gerekçeyle `src/api/client.js` içinde duruyor. Sentry DSN'i
+zaten gizli bir değer değil: tasarımı gereği istemciye gömülür ve yalnız olay
+göndermeye yetki verir.
+
+## Bilerek kapalı olanlar
+
+| Ayar | Değer | Gerekçe |
+|---|---|---|
+| `replaysSessionSampleRate` | 0 | Oturum tekrarı ekranı kaydediyor — öğrenci verisini olduğu gibi Sentry'ye taşımak demek |
+| `replaysOnErrorSampleRate` | 0 | Aynı sebep |
+| `tracesSampleRate` | 0 | Bu üründe sorulan soru performans değil hata |
+| `sendDefaultPii` | false | IP ve çerez gönderilmesin |
+| Konsol breadcrumb'ları | atılıyor | Geliştirici notları taşıyabiliyor |
+
+## Kişisel veri ayıklaması
+
+`ayikla()` (= backend'deki `scrub_event`'in tarayıcı karşılığı) şunları
+çıkarıyor: istek/yanıt gövdeleri (**giriş gövdesinde açık şifre**, kayıt
+gövdesinde ad-soyad-e-posta), `Authorization` ve `Cookie` başlıkları, `user`
+nesnesi (yalnız `id` kalıyor), breadcrumb'lardaki gövde ve girilen metin, ve
+**bütün URL'lerin sorgu dizesi** — veli bağlanma akışında öğrenci id'si,
+şifre sıfırlama akışında jeton geçiyor.
+
+## Çalıştığını doğrula
+
+Yerelde **bilerek kapalı** (localhost'ta olay gönderilmiyor): üretim panosunu
+kendi denemelerimizle kirletmek gerçek bir arızayı kaybettirir. Doğrulama
+dağıtımdan sonra, tarayıcı konsolunda:
+
+```js
+await import('/assets/index-*.js')  // sayfa zaten yüklüyse gerek yok
+Sentry.captureMessage('kurulum testi')
+```
+
+Daha basiti: var olmayan bir öğrenci sayfasına git ve ekranın patlamasını
+sağla; `ErrorBoundary` "Bu ekran açılamadı" kartını basmalı **ve** olay
+Sentry'ye düşmeli.
+
+Sonra olayın içine bak ve **şifre, JWT ya da öğrenci adı olmadığını gözünle
+doğrula.** Ayıklama testli değil (web'de otomatik test yok), bu yüzden bu
+kontrol burada daha da önemli.
